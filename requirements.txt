@@ -1,0 +1,20 @@
+# Core orchestration
+langgraph==1.2.7
+langchain-core==1.4.8
+
+# LLM provider (Groq -- OpenAI-compatible, fast open models)
+langchain-groq==1.1.3
+
+# Tool retrieval (offline TF-IDF backend). Dense embeddings are optional:
+#   pip install sentence-transformers    # then set RETRIEVER_BACKEND=dense
+scikit-learn==1.7.0
+
+# TLS trust via OS store (fixes CERTIFICATE_VERIFY_FAILED behind corporate proxies)
+truststore==0.10.4
+
+# Config + CLI niceties
+python-dotenv==1.0.1
+rich==14.0.0
+
+# Tests
+pytest==9.1.1

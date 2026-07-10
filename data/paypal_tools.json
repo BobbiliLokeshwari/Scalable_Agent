@@ -1,0 +1,1683 @@
+{
+  "service": "paypal",
+  "base_url": "https://api-m.sandbox.paypal.com",
+  "source": "Modeled on PayPal public REST APIs / official Postman collection",
+  "tool_count": 52,
+  "tools": [
+    {
+      "id": "invoicing.create_draft_invoice",
+      "name": "create_draft_invoice",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices",
+      "summary": "Create a draft invoice",
+      "description": "Creates a draft invoice with recipient, line items, currency, amount and optional due date. Does not send it.",
+      "parameters": [
+        {
+          "name": "recipient_email",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Email of the customer being billed"
+        },
+        {
+          "name": "currency_code",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "3-letter ISO currency, e.g. USD"
+        },
+        {
+          "name": "amount",
+          "in": "body",
+          "type": "number",
+          "required": true,
+          "description": "Total invoice amount"
+        },
+        {
+          "name": "items",
+          "in": "body",
+          "type": "array",
+          "required": false,
+          "description": "Line items with name, quantity and unit price"
+        },
+        {
+          "name": "due_date",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Payment due date (YYYY-MM-DD)"
+        },
+        {
+          "name": "note",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Note to the recipient"
+        }
+      ],
+      "returns": "Draft invoice object with id and status=DRAFT",
+      "tags": [
+        "invoice",
+        "billing",
+        "create",
+        "draft"
+      ]
+    },
+    {
+      "id": "invoicing.send_invoice",
+      "name": "send_invoice",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices/{invoice_id}/send",
+      "summary": "Send an existing invoice",
+      "description": "Sends a previously created draft invoice to the recipient by email and marks it as SENT.",
+      "parameters": [
+        {
+          "name": "invoice_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the invoice to send"
+        },
+        {
+          "name": "send_to_recipient",
+          "in": "body",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether to email the recipient"
+        }
+      ],
+      "returns": "Invoice object with status=SENT",
+      "tags": [
+        "invoice",
+        "billing",
+        "send",
+        "email"
+      ]
+    },
+    {
+      "id": "invoicing.get_invoice",
+      "name": "get_invoice",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v2/invoicing/invoices/{invoice_id}",
+      "summary": "Get invoice details",
+      "description": "Retrieves the full details and current status of a single invoice by id.",
+      "parameters": [
+        {
+          "name": "invoice_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the invoice"
+        }
+      ],
+      "returns": "Invoice object",
+      "tags": [
+        "invoice",
+        "billing",
+        "get",
+        "status"
+      ]
+    },
+    {
+      "id": "invoicing.list_invoices",
+      "name": "list_invoices",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v2/invoicing/invoices",
+      "summary": "List invoices",
+      "description": "Lists invoices for the merchant with pagination and optional status filtering.",
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer",
+          "required": false,
+          "description": "Page number"
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "type": "integer",
+          "required": false,
+          "description": "Results per page"
+        },
+        {
+          "name": "total_required",
+          "in": "query",
+          "type": "boolean",
+          "required": false,
+          "description": "Include total count"
+        }
+      ],
+      "returns": "Paginated list of invoices",
+      "tags": [
+        "invoice",
+        "billing",
+        "list",
+        "search"
+      ]
+    },
+    {
+      "id": "invoicing.search_invoices",
+      "name": "search_invoices",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/invoicing/search-invoices",
+      "summary": "Search invoices by criteria",
+      "description": "Searches invoices by recipient, status, amount range or date range.",
+      "parameters": [
+        {
+          "name": "recipient_email",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Filter by recipient"
+        },
+        {
+          "name": "status",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Filter by status e.g. SENT, PAID, UNPAID"
+        },
+        {
+          "name": "start_date",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Invoice date lower bound"
+        },
+        {
+          "name": "end_date",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Invoice date upper bound"
+        }
+      ],
+      "returns": "Matching invoices",
+      "tags": [
+        "invoice",
+        "billing",
+        "search",
+        "filter"
+      ]
+    },
+    {
+      "id": "invoicing.cancel_invoice",
+      "name": "cancel_invoice",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices/{invoice_id}/cancel",
+      "summary": "Cancel a sent invoice",
+      "description": "Cancels an invoice that has already been sent and optionally notifies the recipient.",
+      "parameters": [
+        {
+          "name": "invoice_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the invoice"
+        },
+        {
+          "name": "note",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Cancellation note"
+        }
+      ],
+      "returns": "Invoice object with status=CANCELLED",
+      "tags": [
+        "invoice",
+        "billing",
+        "cancel"
+      ]
+    },
+    {
+      "id": "invoicing.record_invoice_payment",
+      "name": "record_invoice_payment",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices/{invoice_id}/payments",
+      "summary": "Record an external invoice payment",
+      "description": "Records a payment made outside PayPal (cash, cheque, bank transfer) against an invoice.",
+      "parameters": [
+        {
+          "name": "invoice_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the invoice"
+        },
+        {
+          "name": "method",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Payment method e.g. BANK_TRANSFER, CASH"
+        },
+        {
+          "name": "amount",
+          "in": "body",
+          "type": "number",
+          "required": true,
+          "description": "Amount received"
+        },
+        {
+          "name": "payment_date",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Date payment received"
+        }
+      ],
+      "returns": "Payment record reference",
+      "tags": [
+        "invoice",
+        "billing",
+        "payment",
+        "record"
+      ]
+    },
+    {
+      "id": "invoicing.send_invoice_reminder",
+      "name": "send_invoice_reminder",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices/{invoice_id}/remind",
+      "summary": "Send an invoice reminder",
+      "description": "Sends a reminder email to the recipient of an unpaid invoice.",
+      "parameters": [
+        {
+          "name": "invoice_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the invoice"
+        },
+        {
+          "name": "subject",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Reminder email subject"
+        }
+      ],
+      "returns": "Empty 204 on success",
+      "tags": [
+        "invoice",
+        "billing",
+        "reminder",
+        "email"
+      ]
+    },
+    {
+      "id": "invoicing.delete_invoice",
+      "name": "delete_invoice",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "DELETE",
+      "path": "/v2/invoicing/invoices/{invoice_id}",
+      "summary": "Delete a draft invoice",
+      "description": "Permanently deletes a draft invoice. Sent invoices cannot be deleted, only cancelled.",
+      "parameters": [
+        {
+          "name": "invoice_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the draft invoice"
+        }
+      ],
+      "returns": "Empty 204 on success",
+      "tags": [
+        "invoice",
+        "billing",
+        "delete"
+      ]
+    },
+    {
+      "id": "invoicing.generate_invoice_number",
+      "name": "generate_invoice_number",
+      "domain": "invoicing",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/invoicing/generate-next-invoice-number",
+      "summary": "Generate next invoice number",
+      "description": "Generates the next sequential invoice number for the merchant.",
+      "parameters": [],
+      "returns": "Object with invoice_number",
+      "tags": [
+        "invoice",
+        "billing",
+        "number"
+      ]
+    },
+    {
+      "id": "orders.create_order",
+      "name": "create_order",
+      "domain": "orders",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/checkout/orders",
+      "summary": "Create an order",
+      "description": "Creates an order to capture funds from a buyer. Supports intent CAPTURE or AUTHORIZE.",
+      "parameters": [
+        {
+          "name": "intent",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "CAPTURE or AUTHORIZE"
+        },
+        {
+          "name": "currency_code",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "3-letter ISO currency"
+        },
+        {
+          "name": "amount",
+          "in": "body",
+          "type": "number",
+          "required": true,
+          "description": "Order amount"
+        },
+        {
+          "name": "description",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Order description"
+        }
+      ],
+      "returns": "Order object with id and approval links",
+      "tags": [
+        "order",
+        "checkout",
+        "create",
+        "payment"
+      ]
+    },
+    {
+      "id": "orders.get_order",
+      "name": "get_order",
+      "domain": "orders",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v2/checkout/orders/{order_id}",
+      "summary": "Get order details",
+      "description": "Retrieves details and status of an order by id.",
+      "parameters": [
+        {
+          "name": "order_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the order"
+        }
+      ],
+      "returns": "Order object",
+      "tags": [
+        "order",
+        "checkout",
+        "get",
+        "status"
+      ]
+    },
+    {
+      "id": "orders.capture_order",
+      "name": "capture_order",
+      "domain": "orders",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/checkout/orders/{order_id}/capture",
+      "summary": "Capture payment for an order",
+      "description": "Captures payment for an approved order, moving funds to the merchant.",
+      "parameters": [
+        {
+          "name": "order_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the approved order"
+        }
+      ],
+      "returns": "Capture result with payment id",
+      "tags": [
+        "order",
+        "checkout",
+        "capture",
+        "payment"
+      ]
+    },
+    {
+      "id": "orders.authorize_order",
+      "name": "authorize_order",
+      "domain": "orders",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/checkout/orders/{order_id}/authorize",
+      "summary": "Authorize payment for an order",
+      "description": "Places a hold (authorization) on the buyer's funds without capturing them.",
+      "parameters": [
+        {
+          "name": "order_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the approved order"
+        }
+      ],
+      "returns": "Authorization object",
+      "tags": [
+        "order",
+        "checkout",
+        "authorize",
+        "payment"
+      ]
+    },
+    {
+      "id": "orders.confirm_order_payment_source",
+      "name": "confirm_order_payment_source",
+      "domain": "orders",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/checkout/orders/{order_id}/confirm-payment-source",
+      "summary": "Confirm the payment source for an order",
+      "description": "Confirms the payment source (card, PayPal wallet) that the buyer will use for an order.",
+      "parameters": [
+        {
+          "name": "order_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the order"
+        },
+        {
+          "name": "payment_source",
+          "in": "body",
+          "type": "object",
+          "required": true,
+          "description": "Payment source details"
+        }
+      ],
+      "returns": "Order object",
+      "tags": [
+        "order",
+        "checkout",
+        "payment-source"
+      ]
+    },
+    {
+      "id": "payments.get_captured_payment",
+      "name": "get_captured_payment",
+      "domain": "payments",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v2/payments/captures/{capture_id}",
+      "summary": "Get a captured payment",
+      "description": "Retrieves details of a captured payment by capture id.",
+      "parameters": [
+        {
+          "name": "capture_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the capture"
+        }
+      ],
+      "returns": "Capture object",
+      "tags": [
+        "payment",
+        "capture",
+        "get"
+      ]
+    },
+    {
+      "id": "payments.refund_captured_payment",
+      "name": "refund_captured_payment",
+      "domain": "payments",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/payments/captures/{capture_id}/refund",
+      "summary": "Refund a captured payment",
+      "description": "Refunds all or part of a captured payment back to the buyer.",
+      "parameters": [
+        {
+          "name": "capture_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the capture to refund"
+        },
+        {
+          "name": "amount",
+          "in": "body",
+          "type": "number",
+          "required": false,
+          "description": "Amount to refund; full refund if omitted"
+        },
+        {
+          "name": "currency_code",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Currency of the refund"
+        },
+        {
+          "name": "note_to_payer",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Note shown to the buyer"
+        }
+      ],
+      "returns": "Refund object",
+      "tags": [
+        "payment",
+        "refund",
+        "capture",
+        "money"
+      ]
+    },
+    {
+      "id": "payments.get_authorized_payment",
+      "name": "get_authorized_payment",
+      "domain": "payments",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v2/payments/authorizations/{authorization_id}",
+      "summary": "Get an authorized payment",
+      "description": "Retrieves details of a payment authorization by id.",
+      "parameters": [
+        {
+          "name": "authorization_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the authorization"
+        }
+      ],
+      "returns": "Authorization object",
+      "tags": [
+        "payment",
+        "authorization",
+        "get"
+      ]
+    },
+    {
+      "id": "payments.capture_authorization",
+      "name": "capture_authorization",
+      "domain": "payments",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/payments/authorizations/{authorization_id}/capture",
+      "summary": "Capture an authorized payment",
+      "description": "Captures funds from a previously created authorization.",
+      "parameters": [
+        {
+          "name": "authorization_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the authorization"
+        },
+        {
+          "name": "amount",
+          "in": "body",
+          "type": "number",
+          "required": false,
+          "description": "Amount to capture"
+        }
+      ],
+      "returns": "Capture object",
+      "tags": [
+        "payment",
+        "authorization",
+        "capture"
+      ]
+    },
+    {
+      "id": "payments.void_authorization",
+      "name": "void_authorization",
+      "domain": "payments",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v2/payments/authorizations/{authorization_id}/void",
+      "summary": "Void an authorization",
+      "description": "Voids (releases) a previously created authorization so the hold is removed.",
+      "parameters": [
+        {
+          "name": "authorization_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the authorization"
+        }
+      ],
+      "returns": "Empty 204 on success",
+      "tags": [
+        "payment",
+        "authorization",
+        "void",
+        "cancel"
+      ]
+    },
+    {
+      "id": "payments.get_refund",
+      "name": "get_refund",
+      "domain": "payments",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v2/payments/refunds/{refund_id}",
+      "summary": "Get refund details",
+      "description": "Retrieves the details and status of a refund by id.",
+      "parameters": [
+        {
+          "name": "refund_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the refund"
+        }
+      ],
+      "returns": "Refund object",
+      "tags": [
+        "payment",
+        "refund",
+        "get",
+        "status"
+      ]
+    },
+    {
+      "id": "payouts.create_batch_payout",
+      "name": "create_batch_payout",
+      "domain": "payouts",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/payments/payouts",
+      "summary": "Create a batch payout",
+      "description": "Sends money to multiple recipients in a single batch (mass payment).",
+      "parameters": [
+        {
+          "name": "sender_batch_id",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Unique id for the batch"
+        },
+        {
+          "name": "items",
+          "in": "body",
+          "type": "array",
+          "required": true,
+          "description": "Payout items with recipient and amount"
+        },
+        {
+          "name": "email_subject",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Subject of the notification email"
+        }
+      ],
+      "returns": "Payout batch header with batch id",
+      "tags": [
+        "payout",
+        "payment",
+        "batch",
+        "send-money"
+      ]
+    },
+    {
+      "id": "payouts.get_payout_batch",
+      "name": "get_payout_batch",
+      "domain": "payouts",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/payments/payouts/{payout_batch_id}",
+      "summary": "Get payout batch status",
+      "description": "Retrieves the status and items of a payout batch.",
+      "parameters": [
+        {
+          "name": "payout_batch_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the payout batch"
+        }
+      ],
+      "returns": "Payout batch object",
+      "tags": [
+        "payout",
+        "payment",
+        "batch",
+        "status"
+      ]
+    },
+    {
+      "id": "payouts.get_payout_item",
+      "name": "get_payout_item",
+      "domain": "payouts",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/payments/payouts-item/{payout_item_id}",
+      "summary": "Get a single payout item",
+      "description": "Retrieves the status of one payout item within a batch.",
+      "parameters": [
+        {
+          "name": "payout_item_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the payout item"
+        }
+      ],
+      "returns": "Payout item object",
+      "tags": [
+        "payout",
+        "payment",
+        "item",
+        "status"
+      ]
+    },
+    {
+      "id": "payouts.cancel_payout_item",
+      "name": "cancel_payout_item",
+      "domain": "payouts",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/payments/payouts-item/{payout_item_id}/cancel",
+      "summary": "Cancel an unclaimed payout item",
+      "description": "Cancels an unclaimed payout item and returns the funds to the sender.",
+      "parameters": [
+        {
+          "name": "payout_item_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the payout item"
+        }
+      ],
+      "returns": "Payout item object with status=RETURNED",
+      "tags": [
+        "payout",
+        "payment",
+        "cancel"
+      ]
+    },
+    {
+      "id": "disputes.list_disputes",
+      "name": "list_disputes",
+      "domain": "disputes",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/customer/disputes",
+      "summary": "List disputes",
+      "description": "Lists disputes/chargebacks for the merchant, filterable by status and time range.",
+      "parameters": [
+        {
+          "name": "dispute_state",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Filter e.g. OPEN_INQUIRIES, UNDER_REVIEW"
+        },
+        {
+          "name": "start_time",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Lower time bound"
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "type": "integer",
+          "required": false,
+          "description": "Results per page"
+        }
+      ],
+      "returns": "List of disputes",
+      "tags": [
+        "dispute",
+        "chargeback",
+        "list",
+        "search"
+      ]
+    },
+    {
+      "id": "disputes.get_dispute",
+      "name": "get_dispute",
+      "domain": "disputes",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/customer/disputes/{dispute_id}",
+      "summary": "Get dispute details",
+      "description": "Retrieves full details of a single dispute including buyer, amount and reason.",
+      "parameters": [
+        {
+          "name": "dispute_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the dispute"
+        }
+      ],
+      "returns": "Dispute object",
+      "tags": [
+        "dispute",
+        "chargeback",
+        "get",
+        "status"
+      ]
+    },
+    {
+      "id": "disputes.accept_dispute_claim",
+      "name": "accept_dispute_claim",
+      "domain": "disputes",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/customer/disputes/{dispute_id}/accept-claim",
+      "summary": "Accept a dispute claim",
+      "description": "Accepts the buyer's claim, refunds them and closes the dispute in their favor.",
+      "parameters": [
+        {
+          "name": "dispute_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the dispute"
+        },
+        {
+          "name": "note",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Note about accepting the claim"
+        }
+      ],
+      "returns": "Links to the updated dispute",
+      "tags": [
+        "dispute",
+        "chargeback",
+        "accept",
+        "refund"
+      ]
+    },
+    {
+      "id": "disputes.provide_dispute_evidence",
+      "name": "provide_dispute_evidence",
+      "domain": "disputes",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/customer/disputes/{dispute_id}/provide-evidence",
+      "summary": "Provide evidence for a dispute",
+      "description": "Submits evidence (documents, tracking, notes) to contest a dispute.",
+      "parameters": [
+        {
+          "name": "dispute_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the dispute"
+        },
+        {
+          "name": "evidences",
+          "in": "body",
+          "type": "array",
+          "required": true,
+          "description": "Evidence entries"
+        }
+      ],
+      "returns": "Links to the updated dispute",
+      "tags": [
+        "dispute",
+        "chargeback",
+        "evidence",
+        "contest"
+      ]
+    },
+    {
+      "id": "disputes.send_dispute_message",
+      "name": "send_dispute_message",
+      "domain": "disputes",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/customer/disputes/{dispute_id}/send-message",
+      "summary": "Send a message on a dispute",
+      "description": "Sends a message to the other party in a dispute conversation.",
+      "parameters": [
+        {
+          "name": "dispute_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the dispute"
+        },
+        {
+          "name": "message",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Message text"
+        }
+      ],
+      "returns": "Links to the updated dispute",
+      "tags": [
+        "dispute",
+        "chargeback",
+        "message"
+      ]
+    },
+    {
+      "id": "disputes.make_dispute_offer",
+      "name": "make_dispute_offer",
+      "domain": "disputes",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/customer/disputes/{dispute_id}/make-offer",
+      "summary": "Make an offer to resolve a dispute",
+      "description": "Proposes a resolution (e.g. partial refund) to the buyer to settle a dispute.",
+      "parameters": [
+        {
+          "name": "dispute_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the dispute"
+        },
+        {
+          "name": "offer_type",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "e.g. REFUND, REFUND_WITH_RETURN"
+        },
+        {
+          "name": "amount",
+          "in": "body",
+          "type": "number",
+          "required": false,
+          "description": "Offered refund amount"
+        }
+      ],
+      "returns": "Links to the updated dispute",
+      "tags": [
+        "dispute",
+        "chargeback",
+        "offer",
+        "resolve"
+      ]
+    },
+    {
+      "id": "disputes.escalate_dispute",
+      "name": "escalate_dispute",
+      "domain": "disputes",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/customer/disputes/{dispute_id}/escalate",
+      "summary": "Escalate a dispute to a claim",
+      "description": "Escalates an open inquiry dispute into a formal claim for PayPal to adjudicate.",
+      "parameters": [
+        {
+          "name": "dispute_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the dispute"
+        },
+        {
+          "name": "note",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Reason for escalation"
+        }
+      ],
+      "returns": "Links to the updated dispute",
+      "tags": [
+        "dispute",
+        "chargeback",
+        "escalate"
+      ]
+    },
+    {
+      "id": "subscriptions.create_product",
+      "name": "create_product",
+      "domain": "subscriptions",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/catalogs/products",
+      "summary": "Create a catalog product",
+      "description": "Creates a product in the catalog that subscription plans can reference.",
+      "parameters": [
+        {
+          "name": "name",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Product name"
+        },
+        {
+          "name": "type",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "PHYSICAL, DIGITAL or SERVICE"
+        },
+        {
+          "name": "description",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Product description"
+        }
+      ],
+      "returns": "Product object with id",
+      "tags": [
+        "subscription",
+        "catalog",
+        "product",
+        "create"
+      ]
+    },
+    {
+      "id": "subscriptions.create_plan",
+      "name": "create_plan",
+      "domain": "subscriptions",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/billing/plans",
+      "summary": "Create a billing plan",
+      "description": "Creates a billing plan with pricing and billing cycles for a product.",
+      "parameters": [
+        {
+          "name": "product_id",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Id of the product"
+        },
+        {
+          "name": "name",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Plan name"
+        },
+        {
+          "name": "billing_cycles",
+          "in": "body",
+          "type": "array",
+          "required": true,
+          "description": "Pricing and frequency cycles"
+        }
+      ],
+      "returns": "Plan object with id",
+      "tags": [
+        "subscription",
+        "billing",
+        "plan",
+        "create"
+      ]
+    },
+    {
+      "id": "subscriptions.create_subscription",
+      "name": "create_subscription",
+      "domain": "subscriptions",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/billing/subscriptions",
+      "summary": "Create a subscription",
+      "description": "Subscribes a customer to a billing plan and returns an approval link.",
+      "parameters": [
+        {
+          "name": "plan_id",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Id of the billing plan"
+        },
+        {
+          "name": "subscriber_email",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Subscriber email"
+        },
+        {
+          "name": "start_time",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "When billing should start"
+        }
+      ],
+      "returns": "Subscription object with approval link",
+      "tags": [
+        "subscription",
+        "billing",
+        "create",
+        "recurring"
+      ]
+    },
+    {
+      "id": "subscriptions.get_subscription",
+      "name": "get_subscription",
+      "domain": "subscriptions",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/billing/subscriptions/{subscription_id}",
+      "summary": "Get subscription details",
+      "description": "Retrieves the status and details of a subscription.",
+      "parameters": [
+        {
+          "name": "subscription_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the subscription"
+        }
+      ],
+      "returns": "Subscription object",
+      "tags": [
+        "subscription",
+        "billing",
+        "get",
+        "status"
+      ]
+    },
+    {
+      "id": "subscriptions.cancel_subscription",
+      "name": "cancel_subscription",
+      "domain": "subscriptions",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/billing/subscriptions/{subscription_id}/cancel",
+      "summary": "Cancel a subscription",
+      "description": "Cancels an active subscription so no further billing occurs.",
+      "parameters": [
+        {
+          "name": "subscription_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the subscription"
+        },
+        {
+          "name": "reason",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Cancellation reason"
+        }
+      ],
+      "returns": "Empty 204 on success",
+      "tags": [
+        "subscription",
+        "billing",
+        "cancel",
+        "recurring"
+      ]
+    },
+    {
+      "id": "subscriptions.suspend_subscription",
+      "name": "suspend_subscription",
+      "domain": "subscriptions",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/billing/subscriptions/{subscription_id}/suspend",
+      "summary": "Suspend a subscription",
+      "description": "Temporarily pauses billing for an active subscription.",
+      "parameters": [
+        {
+          "name": "subscription_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the subscription"
+        },
+        {
+          "name": "reason",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Suspension reason"
+        }
+      ],
+      "returns": "Empty 204 on success",
+      "tags": [
+        "subscription",
+        "billing",
+        "suspend",
+        "pause"
+      ]
+    },
+    {
+      "id": "subscriptions.activate_subscription",
+      "name": "activate_subscription",
+      "domain": "subscriptions",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/billing/subscriptions/{subscription_id}/activate",
+      "summary": "Activate a suspended subscription",
+      "description": "Reactivates a suspended subscription so billing resumes.",
+      "parameters": [
+        {
+          "name": "subscription_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the subscription"
+        },
+        {
+          "name": "reason",
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Reason for reactivation"
+        }
+      ],
+      "returns": "Empty 204 on success",
+      "tags": [
+        "subscription",
+        "billing",
+        "activate",
+        "resume"
+      ]
+    },
+    {
+      "id": "subscriptions.list_plans",
+      "name": "list_plans",
+      "domain": "subscriptions",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/billing/plans",
+      "summary": "List billing plans",
+      "description": "Lists billing plans for the merchant with pagination.",
+      "parameters": [
+        {
+          "name": "page_size",
+          "in": "query",
+          "type": "integer",
+          "required": false,
+          "description": "Results per page"
+        },
+        {
+          "name": "product_id",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Filter by product"
+        }
+      ],
+      "returns": "List of plans",
+      "tags": [
+        "subscription",
+        "billing",
+        "plan",
+        "list"
+      ]
+    },
+    {
+      "id": "reporting.search_transactions",
+      "name": "search_transactions",
+      "domain": "reporting",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/reporting/transactions",
+      "summary": "Search transaction history",
+      "description": "Searches transaction history within a date range; used for sales volume and reconciliation.",
+      "parameters": [
+        {
+          "name": "start_date",
+          "in": "query",
+          "type": "string",
+          "required": true,
+          "description": "Start of range (ISO 8601)"
+        },
+        {
+          "name": "end_date",
+          "in": "query",
+          "type": "string",
+          "required": true,
+          "description": "End of range (ISO 8601)"
+        },
+        {
+          "name": "transaction_status",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Filter e.g. S (success)"
+        },
+        {
+          "name": "fields",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Which fields to include"
+        }
+      ],
+      "returns": "Transactions with amounts and totals",
+      "tags": [
+        "report",
+        "reporting",
+        "transaction",
+        "sales",
+        "volume",
+        "search"
+      ]
+    },
+    {
+      "id": "reporting.get_account_balances",
+      "name": "get_account_balances",
+      "domain": "reporting",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/reporting/balances",
+      "summary": "Get account balances",
+      "description": "Retrieves current available and pending balances per currency for the account.",
+      "parameters": [
+        {
+          "name": "as_of_time",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Balance as of a point in time"
+        },
+        {
+          "name": "currency_code",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Filter to one currency"
+        }
+      ],
+      "returns": "Balances per currency",
+      "tags": [
+        "report",
+        "reporting",
+        "balance",
+        "account"
+      ]
+    },
+    {
+      "id": "reporting.list_transaction_details",
+      "name": "list_transaction_details",
+      "domain": "reporting",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/reporting/transactions/{transaction_id}",
+      "summary": "Get a single transaction",
+      "description": "Retrieves the full details of one transaction by id.",
+      "parameters": [
+        {
+          "name": "transaction_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the transaction"
+        }
+      ],
+      "returns": "Transaction detail object",
+      "tags": [
+        "report",
+        "reporting",
+        "transaction",
+        "get"
+      ]
+    },
+    {
+      "id": "webhooks.create_webhook",
+      "name": "create_webhook",
+      "domain": "webhooks",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/notifications/webhooks",
+      "summary": "Create a webhook",
+      "description": "Registers a webhook endpoint URL to receive event notifications.",
+      "parameters": [
+        {
+          "name": "url",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "HTTPS endpoint to receive events"
+        },
+        {
+          "name": "event_types",
+          "in": "body",
+          "type": "array",
+          "required": true,
+          "description": "Event type names to subscribe to"
+        }
+      ],
+      "returns": "Webhook object with id",
+      "tags": [
+        "webhook",
+        "notification",
+        "create",
+        "event"
+      ]
+    },
+    {
+      "id": "webhooks.list_webhooks",
+      "name": "list_webhooks",
+      "domain": "webhooks",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/notifications/webhooks",
+      "summary": "List webhooks",
+      "description": "Lists all registered webhook endpoints for the app.",
+      "parameters": [],
+      "returns": "List of webhooks",
+      "tags": [
+        "webhook",
+        "notification",
+        "list"
+      ]
+    },
+    {
+      "id": "webhooks.delete_webhook",
+      "name": "delete_webhook",
+      "domain": "webhooks",
+      "service": "paypal",
+      "method": "DELETE",
+      "path": "/v1/notifications/webhooks/{webhook_id}",
+      "summary": "Delete a webhook",
+      "description": "Removes a registered webhook endpoint.",
+      "parameters": [
+        {
+          "name": "webhook_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the webhook"
+        }
+      ],
+      "returns": "Empty 204 on success",
+      "tags": [
+        "webhook",
+        "notification",
+        "delete"
+      ]
+    },
+    {
+      "id": "webhooks.list_webhook_events",
+      "name": "list_webhook_events",
+      "domain": "webhooks",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/notifications/webhooks-events",
+      "summary": "List webhook events",
+      "description": "Lists webhook event notifications, useful for auditing what was delivered.",
+      "parameters": [
+        {
+          "name": "page_size",
+          "in": "query",
+          "type": "integer",
+          "required": false,
+          "description": "Results per page"
+        },
+        {
+          "name": "event_type",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Filter by event type"
+        }
+      ],
+      "returns": "List of event notifications",
+      "tags": [
+        "webhook",
+        "notification",
+        "event",
+        "list",
+        "audit"
+      ]
+    },
+    {
+      "id": "webhooks.resend_webhook_event",
+      "name": "resend_webhook_event",
+      "domain": "webhooks",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/notifications/webhooks-events/{event_id}/resend",
+      "summary": "Resend a webhook event",
+      "description": "Re-delivers a webhook event notification to subscribed endpoints.",
+      "parameters": [
+        {
+          "name": "event_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Id of the event"
+        }
+      ],
+      "returns": "Event notification object",
+      "tags": [
+        "webhook",
+        "notification",
+        "resend",
+        "event"
+      ]
+    },
+    {
+      "id": "identity.get_user_info",
+      "name": "get_user_info",
+      "domain": "identity",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/identity/oauth2/userinfo",
+      "summary": "Get authenticated user info",
+      "description": "Returns profile information for the authenticated PayPal user (OpenID Connect).",
+      "parameters": [
+        {
+          "name": "schema",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "openid schema version"
+        }
+      ],
+      "returns": "User profile object",
+      "tags": [
+        "identity",
+        "user",
+        "profile",
+        "oauth"
+      ]
+    },
+    {
+      "id": "identity.generate_access_token",
+      "name": "generate_access_token",
+      "domain": "identity",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/oauth2/token",
+      "summary": "Generate an OAuth access token",
+      "description": "Exchanges client credentials for an OAuth2 access token used to authorize API calls.",
+      "parameters": [
+        {
+          "name": "grant_type",
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "e.g. client_credentials"
+        }
+      ],
+      "returns": "Access token object",
+      "tags": [
+        "identity",
+        "oauth",
+        "token",
+        "auth"
+      ]
+    },
+    {
+      "id": "identity.list_merchant_tracking",
+      "name": "list_merchant_tracking",
+      "domain": "identity",
+      "service": "paypal",
+      "method": "GET",
+      "path": "/v1/shipping/trackers",
+      "summary": "List shipment trackers",
+      "description": "Lists shipment tracking records the merchant has added to transactions.",
+      "parameters": [
+        {
+          "name": "transaction_id",
+          "in": "query",
+          "type": "string",
+          "required": false,
+          "description": "Filter by transaction"
+        }
+      ],
+      "returns": "List of trackers",
+      "tags": [
+        "shipping",
+        "tracking",
+        "list"
+      ]
+    },
+    {
+      "id": "identity.add_tracking",
+      "name": "add_tracking",
+      "domain": "identity",
+      "service": "paypal",
+      "method": "POST",
+      "path": "/v1/shipping/trackers-batch",
+      "summary": "Add shipment tracking",
+      "description": "Adds tracking numbers and carriers to one or more transactions.",
+      "parameters": [
+        {
+          "name": "trackers",
+          "in": "body",
+          "type": "array",
+          "required": true,
+          "description": "Tracking entries with transaction id and number"
+        }
+      ],
+      "returns": "Tracker batch object",
+      "tags": [
+        "shipping",
+        "tracking",
+        "add"
+      ]
+    }
+  ]
+}
